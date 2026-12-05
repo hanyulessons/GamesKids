@@ -215,6 +215,34 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
   #matchPics,#matchWords{grid-template-columns:repeat(2,minmax(80px,1fr))}
   #memGrid{grid-template-columns:repeat(3,minmax(70px,1fr))}
 }
+
+/* new games */
+.rc{display:inline-flex;flex-direction:column;align-items:center;margin:0 .03em;line-height:1.05}
+.rc b{font-family:var(--hz);font-weight:700}
+.rc i{font-style:normal;font-family:var(--font);font-size:.38em;font-weight:600;color:var(--brown);margin-top:.12em}
+#hGrid{grid-template-columns:repeat(4,minmax(90px,170px))}
+.bush{position:relative;height:160px;border:3px solid #a7d28f;border-radius:22px;background:linear-gradient(#e6f5d6,#cfe9b8);overflow:hidden;padding:0;box-shadow:0 4px 0 #a7d28f;transition:transform .12s}
+.bush img{position:absolute;left:11%;top:14px;width:78%;aspect-ratio:1/1;height:auto;object-fit:contain;pointer-events:none;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.bush .cov{z-index:2;position:absolute;left:-4%;right:-4%;bottom:-2px;height:66%;font-size:0;background:radial-gradient(circle at 18% 30%,#7cc464 0 24%,transparent 25%),radial-gradient(circle at 52% 18%,#6ab653 0 28%,transparent 29%),radial-gradient(circle at 86% 32%,#7cc464 0 24%,transparent 25%),#5fa84a;border-radius:50% 50% 0 0/36% 36% 0 0;box-shadow:inset 0 4px 0 rgba(255,255,255,.18);transition:transform .45s}
+.bush.up .cov{transform:translateY(115%)}
+.bush.up img{transform:translateY(10px) scale(1.04)}
+.bush:active{transform:scale(.96)}
+.bush.bad{animation:shake .45s;border-color:#e57373}
+.bush.up:not(.bad){border-color:#3b9656;background:#dff5e5}
+.shadowbox{width:min(60vw,300px);height:min(60vw,300px);margin:0 auto 14px;border-radius:28px;background:radial-gradient(circle,#fffdf0,#ffe9b8);border:3px solid #f0d58a;display:grid;place-items:center;box-shadow:var(--shadow)}
+.shadowbox img{width:88%;height:88%;object-fit:contain;filter:brightness(0);opacity:.88;transition:filter .5s,opacity .5s}
+.shadowbox img.rev{filter:none;opacity:1;animation:pop .5s}
+#sOpts{grid-template-columns:repeat(2,minmax(120px,220px))}
+.belt{position:relative;height:130px;max-width:760px;margin:0 auto 14px;border-radius:22px;border:3px solid #b79f6e;background:repeating-linear-gradient(90deg,#d8c6a0 0 30px,#cdb98f 30px 60px);overflow:hidden}
+#food{position:absolute;top:50%;left:-120px;font-size:80px;line-height:1;transform:translateY(-50%);filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+#food.roll{animation:roll .9s ease-out forwards}
+#food.gulp{animation:gulp .5s forwards}
+@keyframes roll{from{left:-120px;transform:translateY(-50%) rotate(-540deg)}to{left:calc(50% - 40px);transform:translateY(-50%) rotate(0)}}
+@keyframes gulp{from{left:calc(50% - 40px);transform:translateY(-50%) scale(1)}to{left:calc(50% - 40px);transform:translateY(-50%) scale(0) rotate(180deg);opacity:0}}
+#fAnimals{grid-template-columns:repeat(3,minmax(90px,170px))}
+.tile.yum{border-color:#3b9656;background:#dff5e5;transform:scale(1.08)}
+@media (max-width:600px){#hGrid{grid-template-columns:repeat(2,minmax(110px,1fr))}#fAnimals{grid-template-columns:repeat(3,minmax(80px,1fr))}}
+@media (prefers-reduced-motion:reduce){#food.roll{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -237,7 +265,7 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
       <ol>
         <li><b>Карточки (10 мин):</b> одно касание → картинка переворачивается: 汉字 + пиньинь + перевод. Ещё одно касание → страница для письма. Ребёнок обводит иероглиф пальцем (или мышкой), «Порядок черт» показывает правильную последовательность.</li>
         <li><b>Скажи это! (5 мин):</b> ребёнок произносит фразу вслух и нажимает «Я сказал(а)!». 谢谢，白鹅 → гусь кланяется. 再见，青蛙 → лягушка упрыгивает.</li>
-        <li><b>Игры (15 мин):</b> Найди пару · Память · Гонка · Пузыри (примерно по 3–4 минуты). Звёзды ⭐ копятся на верхней панели.</li>
+        <li><b>Игры (15–20 мин):</b> Найди пару · Память · Гонка · Пузыри · Кто спрятался? · Тень · Накорми животных. Выберите 3–4 игры (примерно по 3–4 минуты каждая). В «Тени» и «Накорми животных» ребёнок читает иероглифы с пиньинем: картинок-подсказок там нет. Звёзды ⭐ копятся на верхней панели.</li>
         <li>В конце — сертификат 🎓, и вместе скажите 再见!</li>
       </ol>
       <p style="margin:8px 0 0;color:#8d8176;font-size:14px">Подсказка: касание в любом месте карточки — шаг вперёд. Клавиши: ← → переключают карточки, Пробел переворачивает. Всё находится в одном файле и работает офлайн (озвучка — встроенными голосами устройства).</p>
@@ -303,6 +331,33 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
     <div id="bubArea"></div>
   </div></section>
 
+  <!-- HIDE -->
+  <section class="screen" id="hide"><div class="wrap">
+    <h2 class="gtitle">🌳 Кто спрятался?</h2>
+    <p class="ghint">Послушай слово. Из кустов кто-то выглядывает: найди нужное животное!</p>
+    <div class="pbar"><i id="hBar"></i></div>
+    <div class="qbox"><div class="qhz" id="hZh"></div><button class="pill" id="hSpk" style="margin-top:6px">🔊 Слушать</button></div>
+    <div class="grid" id="hGrid"></div>
+  </div></section>
+
+  <!-- SHADOW -->
+  <section class="screen" id="shadow"><div class="wrap">
+    <h2 class="gtitle">🌑 Тень</h2>
+    <p class="ghint">Чья это тень? Выбери правильное слово.</p>
+    <div class="pbar"><i id="sBar"></i></div>
+    <div class="shadowbox"><img id="sImg" alt=""></div>
+    <div class="grid" id="sOpts"></div>
+  </div></section>
+
+  <!-- FEED -->
+  <section class="screen" id="feed"><div class="wrap">
+    <h2 class="gtitle">🥕 Накорми животных</h2>
+    <p class="ghint">Выезжает еда. Нажми на того, кто это ест!</p>
+    <div class="pbar"><i id="fBar"></i></div>
+    <div class="belt"><span id="food"></span></div>
+    <div class="grid" id="fAnimals"></div>
+  </div></section>
+
   <!-- FINISH -->
   <section class="screen" id="finish"><div class="wrap">
     <div class="card cert">
@@ -315,7 +370,7 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
       <p style="font-size:30px;margin:0">⭐ Звёзд: <b id="finStars">0</b></p>
       <p class="hz" style="font-size:34px;margin:12px 0 0">你好！再见！谢谢！</p>
     </div>
-    <div class="row" style="margin-top:12px"><button class="pill big go" id="again">🔁 Играть снова</button></div>
+    <div class="row" style="margin-top:12px"><button class="pill big" id="pdfBtn">📄 Скачать PDF</button><button class="pill big go" id="again">🔁 Играть снова</button></div>
   </div></section>
 </main>
 <div class="overlay" id="ov"><div class="card"><h2 id="ovT"></h2><div id="ovB" style="font-size:20px"></div>
@@ -400,14 +455,14 @@ function speak(text,lang='zh-CN',rate=.72){
 const sayZh=t=>speak(t,'zh-CN',.7), sayEn=t=>speak(t,'ru-RU',.85);
 
 /* ============ NAV ============ */
-const TITLES={home:'Китайские животные<small>汉语动物园</small>',cards:'Карточки<small>卡片</small>',say:'Скажи это!<small>说</small>',match:'Найди пару<small>配对</small>',memory:'Память<small>记忆</small>',race:'Гонка<small>赛跑</small>',bubbles:'Пузыри<small>泡泡</small>',finish:'Сертификат<small>证书</small>'};
+const TITLES={home:'Китайские животные<small>汉语动物园</small>',cards:'Карточки<small>卡片</small>',say:'Скажи это!<small>说</small>',match:'Найди пару<small>配对</small>',memory:'Память<small>记忆</small>',race:'Гонка<small>赛跑</small>',bubbles:'Пузыри<small>泡泡</small>',finish:'Сертификат<small>证书</small>',hide:'Кто спрятался?<small>捉迷藏</small>',shadow:'Тень<small>影子</small>',feed:'Накорми<small>喂食</small>'};
 function go(name){
   try{speechSynthesis.cancel()}catch(e){}
-  stopBubbles();
+  stopBubbles();gTok++;
   $$('.screen').forEach(s=>s.classList.toggle('on',s.id===name));
   $('#ttl').innerHTML=TITLES[name];
   $('#'+name).scrollTop=0;
-  ({cards:initCards,say:initSay,match:initMatch,memory:initMemory,race:initRace,bubbles:initBubbles,finish:initFinish,home:renderStations}[name]||(()=>{}))();
+  ({cards:initCards,say:initSay,match:initMatch,memory:initMemory,race:initRace,bubbles:initBubbles,finish:initFinish,hide:initHide,shadow:initShadow,feed:initFeed,home:renderStations}[name]||(()=>{}))();
 }
 $('#homeBtn').onclick=()=>{ac();go('home')};
 const STATIONS=[
@@ -417,6 +472,9 @@ const STATIONS=[
  {k:'memory',ico:'🧠',bg:'#ffd6e7',t:'Память',s:'Найди пары',m:'4 мин'},
  {k:'race',ico:'🏁',bg:'#fff1b8',t:'Гонка животных',s:'Отвечай — беги!',m:'4 мин'},
  {k:'bubbles',ico:'🫧',bg:'#cdeffd',t:'Лопни пузырь',s:'Слушай и лопай',m:'3 мин'},
+ {k:'hide',ico:'🌳',bg:'#d4f1c5',t:'Кто спрятался?',s:'Найди в кустах',m:'4 мин'},
+ {k:'shadow',ico:'🌑',bg:'#e0e0ec',t:'Тень',s:'Угадай по силуэту',m:'3 мин'},
+ {k:'feed',ico:'🥕',bg:'#ffe3c2',t:'Накорми животных',s:'Кто это ест?',m:'4 мин'},
  {k:'finish',ico:'🎓',bg:'#e9d9ff',t:'Сертификат',s:'Ты молодец!',m:''},
 ];
 function renderStations(){
@@ -703,6 +761,141 @@ function popB(b,o){
     sfx.oops();b.animate([{marginLeft:'0px'},{marginLeft:'-12px'},{marginLeft:'12px'},{marginLeft:'0px'}],{duration:350});
   }
 }
+
+/* ============ NEW GAMES ============ */
+let gTok=0;
+function later(fn,ms){const t=gTok;setTimeout(()=>{if(t===gTok)fn()},ms)}
+const rc=x=>[...x.zh].map((c,i)=>`<span class="rc"><b>${c}</b><i>${x.pys[i]||''}</i></span>`).join('');
+const gWin=(title,again)=>winBox(title,'+3 ⭐ бонус!',[['🔁 Заново',again],['🏠 Домой',()=>go('home')]]);
+
+/* --- hide and seek --- */
+let hQ=[],hT=null,hLock=false,hDone=0;
+function initHide(){hQ=shuffle(ANIMALS);hDone=0;hRound()}
+function hRound(){
+  if(!hQ.length){markDone('hide');addStar(3);later(()=>gWin('🌳 Всех нашли!',initHide),600);return}
+  hT=hQ.shift();hLock=false;
+  $('#hBar').style.width=(hDone/6*100)+'%';
+  $('#hZh').innerHTML=rc(hT);
+  const set=shuffle([hT,...shuffle(ANIMALS.filter(a=>a.id!==hT.id)).slice(0,3)]);
+  const g=$('#hGrid');g.innerHTML='';
+  set.forEach(a=>{const b=el('button','bush',`<span class="cov">🌳</span>${imgTag(a)}`);b.onclick=()=>hPick(b,a);g.appendChild(b)});
+  sayZh(hT.zh);
+}
+function hPick(b,a){
+  ac();if(hLock||b.classList.contains('up'))return;
+  b.classList.add('up');
+  if(a.id===hT.id){hLock=true;sfx.pop();sfx.ding();addStar(1);hDone++;$('#hBar').style.width=(hDone/6*100)+'%';confetti(10);sayZh(hT.zh);later(hRound,1600)}
+  else{b.classList.add('bad');sfx.oops();later(()=>sayZh(hT.zh),600)}
+}
+$('#hSpk').onclick=()=>{ac();if(hT)sayZh(hT.zh)};
+
+/* --- shadow --- */
+let sQ=[],sT=null,sLock=false,sDone=0;
+function initShadow(){sQ=shuffle(ANIMALS);sDone=0;sRound()}
+function sRound(){
+  if(!sQ.length){markDone('shadow');addStar(3);later(()=>gWin('🌑 Все тени угаданы!',initShadow),600);return}
+  sT=sQ.shift();sLock=false;
+  $('#sBar').style.width=(sDone/6*100)+'%';
+  const im=$('#sImg');im.className='';im.src=sT.img;
+  const g=$('#sOpts');g.innerHTML='';
+  shuffle([sT,...shuffle(ANIMALS.filter(a=>a.id!==sT.id)).slice(0,3)]).forEach(o=>{
+    const t=el('button','tile',`<div class="t-hz hz">${rc(o)}</div>`);t.style.minHeight='110px';t.onclick=()=>sPick(t,o);g.appendChild(t)});
+}
+function sPick(t,o){
+  ac();if(sLock)return;sayZh(o.zh);
+  if(o.id===sT.id){sLock=true;t.classList.add('ok');$('#sImg').classList.add('rev');sfx.ding();addStar(1);sDone++;$('#sBar').style.width=(sDone/6*100)+'%';confetti(10);later(sRound,1900)}
+  else{t.classList.add('bad');sfx.oops();setTimeout(()=>t.classList.remove('bad'),450)}
+}
+
+/* --- feed the animals --- */
+const FOOD={goose:['🌾','🌽'],cat:['🐟','🥛'],frog:['🦟','🐛'],dog:['🦴','🍖'],rabbit:['🥕','🥬'],panda:['🎋']};
+const F_ROUNDS=8;
+let fN=0,fT=null,fLock=true,fLast=null;
+function initFeed(){
+  fN=0;fLast=null;fLock=true;
+  const g=$('#fAnimals');g.innerHTML='';
+  ANIMALS.forEach(a=>{const t=el('button','tile',`<div class="t-hz hz">${rc(a)}</div>`);t.style.minHeight='110px';t.onclick=()=>fPick(t,a);g.appendChild(t)});
+  fRound();
+}
+function fRound(){
+  if(fN>=F_ROUNDS){markDone('feed');addStar(3);later(()=>gWin('🥕 Все сыты!',initFeed),500);return}
+  fN++;fLock=true;
+  $('#fBar').style.width=((fN-1)/F_ROUNDS*100)+'%';
+  let a;do{a=ANIMALS[Math.random()*ANIMALS.length|0]}while(a.id===fLast);
+  fLast=a.id;fT=a;
+  const f=$('#food');f.className='';f.textContent=FOOD[a.id][Math.random()*FOOD[a.id].length|0];
+  void f.offsetWidth;f.classList.add('roll');
+  later(()=>{fLock=false},950);
+}
+function fPick(t,a){
+  ac();sayZh(a.zh);if(fLock)return;
+  if(a.id===fT.id){fLock=true;t.classList.add('yum');sfx.ding();addStar(1);$('#food').classList.add('gulp');$('#fBar').style.width=(fN/F_ROUNDS*100)+'%';confetti(8);later(()=>{t.classList.remove('yum');fRound()},1300)}
+  else{t.classList.add('bad');sfx.oops();setTimeout(()=>t.classList.remove('bad'),450)}
+}
+
+/* ============ PDF CERTIFICATE ============ */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function makeCertPDF(){
+  const W=1754,H=1240,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+  const FB=(cs.getPropertyValue('--font')||'sans-serif')+', "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  const FH=(cs.getPropertyValue('--hz')||'serif')+', "Noto Sans SC","PingFang SC","Microsoft YaHei",serif';
+  const INK='#3d2f22',PY='#8a6a3a',GOLD='#e0b94e';
+  g.fillStyle='#fffdf0';g.fillRect(0,0,W,H);
+  g.strokeStyle=GOLD;g.lineWidth=14;g.strokeRect(50,50,W-100,H-100);g.lineWidth=4;g.strokeRect(78,78,W-156,H-156);
+  g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=INK;
+  g.font=`110px ${FB}`;g.fillText('🎓🐼',W/2,215);
+  g.font=`700 84px ${FB}`;g.fillText('Супер-звезда китайского!',W/2,345);
+  g.font=`40px ${FB}`;g.fillText('Этот сертификат выдан',W/2,430);
+  const nm=(S.name||'').trim();
+  g.font=`700 80px ${FB}`;if(nm)g.fillText(nm,W/2,535);
+  g.strokeStyle=GOLD;g.lineWidth=4;g.setLineDash([16,12]);g.beginPath();g.moveTo(W/2-460,560);g.lineTo(W/2+460,560);g.stroke();g.setLineDash([]);
+  g.fillStyle=INK;g.font=`40px ${FB}`;g.fillText('который выучил(а):',W/2,640);
+  const items=[...ANIMALS,...WORDS],step=168,x0=W/2-step*(items.length-1)/2;
+  const imgs=await Promise.all(items.map(x=>x.img?loadImg(x.img):null));
+  items.forEach((x,i)=>{
+    const cx=x0+step*i;
+    g.fillStyle='#fff';g.strokeStyle='#ead9b5';g.lineWidth=4;
+    g.beginPath();g.roundRect(cx-78,672,156,250,22);g.fill();g.stroke();
+    if(imgs[i])g.drawImage(imgs[i],cx-46,684,92,92);
+    else{g.fillStyle=INK;g.font=`72px ${FB}`;g.fillText(x.emoji||'',cx,750)}
+    const chars=[...x.zh],gap=56;let px=cx-gap*chars.length/2+gap/2;
+    chars.forEach((ch,k)=>{
+      g.fillStyle=INK;g.font=`700 50px ${FH}`;g.fillText(ch,px,858);
+      g.fillStyle=PY;g.font=`600 21px ${FB}`;g.fillText(x.pys[k]||'',px,890);px+=gap});
+  });
+  g.fillStyle=INK;g.font=`700 58px ${FB}`;g.fillText('⭐ Звёзд: '+S.stars,W/2,1042);
+  g.fillStyle=PY;g.font=`32px ${FB}`;g.fillText(new Date().toLocaleDateString(document.documentElement.lang||'en'),W/2,1130);
+  const b64=c.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+  return buildPDF(jpg,W,H);
+}
+function buildPDF(jpg,w,h){
+  const PW=841.89,PH=595.28,enc=new TextEncoder(),parts=[],offs=[];let off=0;
+  const push=b=>{const u=typeof b==='string'?enc.encode(b):b;parts.push(u);off+=u.length};
+  const obj=(n,body)=>{offs[n]=off;push(n+' 0 obj\n'+body+'\nendobj\n')};
+  push('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+  obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+  offs[4]=off;push(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`);push(jpg);push('\nendstream\nendobj\n');
+  const cmd=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  obj(5,`<</Length ${cmd.length}>>\nstream\n${cmd}\nendstream`);
+  const xr=off;let x='xref\n0 6\n0000000000 65535 f \n';
+  for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+$('#pdfBtn').onclick=async()=>{
+  ac();
+  try{
+    const blob=await makeCertPDF(),a=document.createElement('a');
+    const nm=(S.name||'').trim().replace(/[\\/:*?"<>|]+/g,'').slice(0,24);
+    a.href=URL.createObjectURL(blob);a.download='Сертификат'+(nm?'_'+nm:'')+'.pdf';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  }catch(e){console.error(e)}
+};
 
 renderStations();$("#starN").textContent=S.stars;
 </script>

@@ -88,7 +88,7 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;overflow:hidden}
 .how{position:absolute;top:12px;right:16px;font-size:16px;font-weight:700;color:var(--purple)}
 .back .hzbig{font-size:min(30vw,170px);line-height:1.05;color:#2b2320;letter-spacing:.06em}
 .back .pyb{font-size:min(10vw,54px);color:var(--brown);font-weight:500;margin-top:2px}
-.back .eng{font-size:min(8vw,38px);color:var(--ink);margin-top:6px;font-weight:600}
+.back .eng{font-size:min(7vw,30px);color:var(--ink);margin-top:6px;font-weight:600}
 .back .spk{margin-top:14px}
 .writing-title{font-size:17px;color:var(--brown);margin:0 0 8px}
 .boxes{display:flex;gap:12px;justify-content:center;flex-wrap:nowrap}
@@ -320,7 +320,10 @@ body.nopy .screen:not(#cards):not(#home):not(#finish) .rc i{visibility:hidden}
 .rpslot{width:64px;height:64px;border-radius:50%;border:4px dashed var(--beige);background:#fff;display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--brown);transition:transform .2s}
 .rpslot.now{border-color:var(--purple);transform:scale(1.15)}
 .rpslot.full{border-style:solid;border-color:#3b9656;background:#dff5e5}
-:root{--sand:#ffe9c9;--cream:#fffef9;--beige:#ffd08a;--orange:#ff7a1a;--blue:#2f8fe0;--green:#3fae5a;--red:#e8453c;--purple:#5b5bd6}body{background-color:#ffe9c9;background-image:repeating-linear-gradient(0deg,rgba(232,69,60,.10) 0 38px,rgba(255,255,255,.65) 38px 42px)}#bar{border-bottom-color:#ff7a1a;background:rgba(255,254,249,.95)}.hero h1,.gtitle,#bar .ttl{font-family:'Russo One','Fredoka',sans-serif;letter-spacing:.4px}.hero h1 .hz{font-family:var(--hz)}.pill.go{background:#ff7a1a;border-color:#d85f08;box-shadow:0 3px 0 #d85f08}</style>
+:root{--sand:#ffe9c9;--cream:#fffef9;--beige:#ffd08a;--orange:#ff7a1a;--blue:#2f8fe0;--green:#3fae5a;--red:#e8453c;--purple:#5b5bd6}body{background-color:#ffe9c9;background-image:repeating-linear-gradient(0deg,rgba(232,69,60,.10) 0 38px,rgba(255,255,255,.65) 38px 42px)}#bar{border-bottom-color:#ff7a1a;background:rgba(255,254,249,.95)}.hero h1,.gtitle,#bar .ttl{font-family:'Russo One','Fredoka',sans-serif;letter-spacing:.4px}.hero h1 .hz{font-family:var(--hz)}.pill.go{background:#ff7a1a;border-color:#d85f08;box-shadow:0 3px 0 #d85f08}
+#capBox{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#fffdf0;border:4px solid #f3c98a;border-radius:24px;padding:10px 22px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:center;display:none;max-width:94vw;pointer-events:none}
+#capBox small{display:block;font-size:13px;color:#7a5c3e;font-weight:700;margin-bottom:2px}
+</style>
 </head>
 <body>
 <div id="bar">
@@ -338,7 +341,7 @@ body.nopy .screen:not(#cards):not(#home):not(#finish) .rc i{visibility:hidden}
       <div class="parade"><span>🐸</span><span>🏃</span><span>🐶</span><span>🪑</span><span>🦢</span><span>🍰</span></div>
     </div>
     <div class="stations" id="stations"></div>
-    <div id="voiceWarn">🔇 На этом устройстве не установлен китайский голос, поэтому кнопки 🔊 молчат. Взрослый, пожалуйста, произнесите слова вслух для ребёнка (или попробуйте Chrome / Edge / Safari).</div>
+    <div id="voiceWarn">🔇 На этом устройстве не установлен китайский голос, поэтому кнопки 🔊 молчат — слова будут показываться на экране текстом, их можно прочитать самим. Взрослый, пожалуйста, произнесите слова вслух для ребёнка (или попробуйте Chrome / Edge / Safari).</div>
     <details class="card adult"><summary>👩‍🏫 Для взрослого — план на 30 минут</summary>
 <ol><li><b>Карточки (10 мин):</b> касание — картинка переворачивается: иероглифы с пиньинем под каждым знаком, ещё касание — страница для письма (обводить пальцем, «Порядок черт» показывает правильный).</li>
 <li><b>Скажи это! (5 мин):</b> ребёнок произносит фразу вслух и жмёт «Я сказал(а)!» — картинка оживает.</li>
@@ -557,7 +560,33 @@ function speak(text,lang='zh-CN',rate=.72){
     setTimeout(res,6000);
   }catch(e){res()}});
 }
-const sayZh=t=>speak(t,'zh-CN',.7), sayEn=t=>speak(t,'ru-RU',.85);
+
+/* ===== no-sound fallback: show the text that would be spoken ===== */
+let CHARPY=null;
+function buildCharPy(){
+  CHARPY={};const seen=new Set();
+  const walk=o=>{if(!o||typeof o!=='object'||seen.has(o))return;seen.add(o);
+    if(Array.isArray(o)){o.forEach(walk);return}
+    if(typeof o.zh==='string'){
+      let p=Array.isArray(o.pys)?o.pys:(typeof o.py==='string'?o.py.trim().split(/\s+/):null);
+      if(p){const ch=[...o.zh],hz=ch.filter(c=>/[\u4e00-\u9fff]/.test(c));
+        if(p.length===ch.length)ch.forEach((c,i)=>{if(p[i]&&!CHARPY[c])CHARPY[c]=p[i]});
+        else if(p.length===hz.length)hz.forEach((c,i)=>{if(p[i]&&!CHARPY[c])CHARPY[c]=p[i]})}}
+    Object.values(o).forEach(v=>{if(v&&typeof v==='object')walk(v)})};
+  for(const n of ['LESSON','ANIMALS','WORDS','MISSIONS']){try{walk(eval(n))}catch(e){}}
+}
+function noZh(){try{return !VOICES.some(v=>/^zh/i.test(v.lang.replace('_','-')))}catch(e){return true}}
+let capT=null;
+function showCap(t){
+  if(!CHARPY)buildCharPy();
+  let b=document.getElementById('capBox');
+  if(!b){b=document.createElement('div');b.id='capBox';document.body.appendChild(b)}
+  b.innerHTML='<small>🔇 Звука нет — прочитай сам(а):</small>'+[...t].map(c=>/[\u4e00-\u9fff]/.test(c)
+    ?`<span style="display:inline-flex;flex-direction:column;align-items:center;margin:0 .06em"><b class="hz" style="font-size:46px;line-height:1.05;font-weight:700;font-family:var(--hz,inherit)">${c}</b><i style="font-style:normal;font-size:17px;color:#7a5c3e;font-weight:600">${CHARPY[c]||'&nbsp;'}</i></span>`
+    :`<span style="font-size:40px">${c}</span>`).join('');
+  b.style.display='block';clearTimeout(capT);capT=setTimeout(()=>{b.style.display='none'},4500);
+}
+const sayZh=t=>{if(noZh()){showCap(t);return Promise.race([speak(t,'zh-CN',.7),new Promise(r=>setTimeout(r,1600))])}return speak(t,'zh-CN',.7)}, sayEn=t=>speak(t,'ru-RU',.85);
 
 
 
@@ -610,7 +639,7 @@ function renderCard(anim=true){
     cardBox.innerHTML=(`<div class="cardemoji">${imgTag(c)}</div>`)+`<div class="tapme">👆 нажми, чтобы перевернуть</div>`;
   }else if(cs===1){
     cardBox.classList.add('back');
-    cardBox.innerHTML=`<div class="how">✍ как писать</div><div class="hzbig" style="font-size:min(${80/c.zh.length|0}vw,${460/c.zh.length|0}px)">${rc(c)}</div><div class="eng">${c.en}</div>
+    cardBox.innerHTML=`<div class="how">✍ как писать</div><div class="hzbig" style="font-size:min(${55/c.zh.length|0}vw,${300/c.zh.length|0}px,${24/c.zh.length}vh)">${rc(c)}</div><div class="eng">${c.en}</div>
       <button class="pill big spk" id="spk">🔊 Слушать</button>`;
     $('#spk').onclick=e=>{e.stopPropagation();ac();sayZh(c.zh)};
     sayZh(c.zh).then(()=>sayEn(c.en));
@@ -671,7 +700,7 @@ function setSayMode(m){sayMode=m;$('#tabMis').classList.toggle('on',m==='mis');$
   $('#picker').style.display='none';resetActor();m==='mis'?renderMission():renderFree()}
 function resetActor(){actor.className='actor';actor.style.opacity=1;void actor.offsetWidth}
 function setActor(m,face=''){actor.innerHTML=`${mPic(m)}<b>${face}</b>`;resetActor()}
-function showBubble(h,en=''){bubble.innerHTML=`<div class="hzs">${h}</div><div class="ens">${en}</div>`}
+function showBubble(h,en=''){bubble.innerHTML=`<div class="hzs">${h}</div>`}
 async function act(m){
   if(busy)return;busy=true;showBubble(rc(m),m.en||'');setActor(m,m.face||'');
   const sp=sayZh(m.zh.replace(/[！？。]/g,'')),an=m.anim||'wave';
@@ -687,12 +716,12 @@ function renderMission(){
   const mis=$('#mission');
   if(mi>=MISSIONS.length){
     setActor(MISSIONS[0],'');showBubble('🎉','Здорово!');confetti(40);sfx.win();markDone('say');
-    mis.innerHTML=`<div class="tag">🎉 Все задания выполнены!</div><div class="en2" style="margin:10px 0">Ты молодец!</div>
+    mis.innerHTML=`<div class="tag">🎉 Все задания выполнены!</div>
       <div class="row"><button class="pill big" id="mRe">🔁 Заново</button><button class="pill big go" id="mFree">🎈 Свободная игра</button></div>`;
     $('#mRe').onclick=()=>{mi=0;renderMission()};$('#mFree').onclick=()=>setSayMode('free');return}
   const m=MISSIONS[mi],hint={away:'убежит!',bow:'поклонится!',none:'слушает!',jump:'прыгнет!',run:'побежит!',sit:'сядет!',fly:'полетит!',eat:'поест!',spin:'покрутится!',nod:'кивнёт!',shake:'помотает головой!'}[m.anim]||'обрадуется!';
   setActor(m);showBubble('…','Можешь сказать?');
-  mis.innerHTML=`<span class="tag">Задание ${mi+1} / ${MISSIONS.length}</span><div class="say">${rc(m)}</div><div class="en2">${m.en||''} — ${hint}</div>
+  mis.innerHTML=`<span class="tag">Задание ${mi+1} / ${MISSIONS.length}</span><div class="say">${rc(m)}</div><div class="en2">${hint[0].toUpperCase()+hint.slice(1)}</div>
     <div class="row"><button class="pill big" id="mL">🔊 Слушать</button><button class="pill big go" id="mS">🎤 Я сказал(а)!</button></div>`;
   $('#mL').onclick=()=>{ac();sayZh(m.zh)};
   $('#mS').onclick=async()=>{ac();if(busy)return;await act(m);addStar(1);sfx.ding();mi++;renderMission()};

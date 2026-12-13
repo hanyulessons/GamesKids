@@ -998,4 +998,228 @@ $('#pdfBtn').onclick=async()=>{
 renderStations();$("#starN").textContent=S.stars;
 
 </script>
+<style>
+/* ===== режимы: учимся / говорим / играем ===== */
+#stations.moded{display:block}
+.modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.modes .pill.on{background:#ffd873;border-color:#d9a92e}
+.lx{text-align:center}
+.lx .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.lxg{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.lxg>.tile{width:min(44vw,210px);min-height:150px;position:relative}
+.lxg.sm>.tile{width:min(29vw,150px);min-height:120px}
+.lxp{width:100%;height:120px;display:grid;place-items:center;font-size:76px;line-height:1}
+.lxp img{max-width:100%;max-height:120px;object-fit:contain}
+.lxg.sm .lxp,.lxg.sm .lxp img{height:88px;max-height:88px;font-size:58px}
+.lxz{font-size:34px;line-height:1.15;color:#2b2320}
+.lxico{font-size:58px}
+.lxru{font-size:19px;margin:6px 0}
+.lxw{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lxw>div{background:#fff;border:3px dashed var(--beige);border-radius:18px;touch-action:none}
+.lxsteps .st{width:100%;margin-bottom:10px}
+body.nopy #lx.learn .rc i{visibility:visible}
+</style>
+<script>
+;(function(){
+const L=typeof LESSON!=='undefined'?LESSON:null;
+const isZoo=typeof ANIMALS!=='undefined';
+const NEW=L?L.items:isZoo?ANIMALS:FOODS, HERO=L?(L.review||[]):[], OLD=(typeof REP!=='undefined')?REP:[];
+const id=L?L.id:isZoo?'01':'02';
+const sent=(ico,ru,...p)=>({ico,ru,p});
+const likes=[sent('😍','Очень нравится!','wo','like','@x'),sent('🙅','Совсем не нравится!','wo','not','like','@x')];
+const TALK=(L&&L.talk)||{
+ '01':[sent('🙋','Пришёл в гости. Поздоровайся!','hello','，','@x'),sent('👋','Уходит домой. Попрощайся!','bye','，','@x'),sent('🎁','Принёс подарок. Поблагодари!','thanks','，','@x')],
+ '02':likes,'04':likes,
+ '03':[sent('👀','Кто что делает?','@h','@x'),sent('📣','Дай команду!','@x','，','@h')]}[id]||[];
+const pic=w=>`<div class="lxp">${w.img?`<img src="${w.img}" alt="">`:(w.emoji||'🙂')}</div>`;
+const big=w=>`<div class="lxz">${rc(w)}</div>`;
+const pick=a=>a[Math.random()*a.length|0];
+/* фраза из шаблона: {words, html, zh} */
+function phrase(f,x){
+  const h=HERO.length?pick(HERO):null, words=[];let html='',zh='';
+  for(const t of f.p){
+    if(t==='，'){html+='，';zh+='，';continue}
+    const w=t==='@x'?x:t==='@h'?h:(BY[t]||OLD.find(o=>o.id===t)); if(!w)return null;
+    words.push(w);html+=rc(w);zh+=w.zh;
+  }
+  return {html,zh,x,h:f.p.includes('@h')?h:null,f};
+}
+const canTalk=TALK.length>0&&!!phrase(TALK[0],NEW[0]);
+const sc=p=>`<div class="lxico">${p.f.ico}</div><div class="lxg">${p.h?`<div class="tile">${pic(p.h)}</div>`:''}<div class="tile">${pic(p.x)}</div></div><div class="lxru">${p.f.ru}</div>`;
+
+/* экран */
+const scr=el('section','screen');scr.id='lx';scr.innerHTML='<div class="wrap lx"></div>';
+$('main').appendChild(scr);
+const box=scr.firstChild;
+let title='',start=null,hw=[];
+const baseGo=go;
+go=function(n){
+  if(n!=='lx'){baseGo(n);return}
+  stopAudio();try{speechSynthesis.cancel()}catch(e){} stopBubbles();gTok++;
+  $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='lx'));
+  $('#ttl').innerHTML=title;scr.scrollTop=0;start();
+};
+function open(t,fn,learn){title=t;start=fn;scr.classList.toggle('learn',!!learn);go('lx')}
+function view(html){gTok++;hw.forEach(w=>{try{w.cancelQuiz()}catch(e){}});hw=[];box.innerHTML=html;scr.scrollTop=0}
+function btn(label,fn,cls){
+  let r=box.querySelector(':scope>.row');if(!r){r=el('div','row');box.appendChild(r)}
+  const b=el('button','pill big '+(cls||''),label);b.onclick=()=>{ac();fn()};r.appendChild(b);return b;
+}
+function tiles(list,html,fn,sm){
+  const g=el('div','lxg'+(sm?' sm':''));
+  list.forEach(w=>{const t=el('button','tile',html(w));t.onclick=()=>{ac();fn(w,t)};g.appendChild(t)});
+  box.appendChild(g);return g;
+}
+const bad=t=>{t.classList.add('bad');sfx.oops();setTimeout(()=>t.classList.remove('bad'),450)};
+/* «скажи вслух»: подсказка + подтверждение взрослым или самим ребёнком */
+function sayIt(zh,html,next){
+  const a=el('div','lxz');box.appendChild(a);
+  btn('💡 Проверить',()=>{a.innerHTML=html;sayZh(zh)});
+  btn('🎤 Я сказал(а)!',()=>{addStar(1);sfx.ding();next()},'go');
+}
+
+/* ===== УЧИМСЯ: по два слова ===== */
+const PAIRS=[];for(let i=0;i<DECK.length;i+=2)PAIRS.push(DECK.slice(i,i+2));
+S.steps=S.steps||{};
+function learn(i){
+  const P=PAIRS[i], before=PAIRS.slice(0,i).flat();
+  const head=(n,t)=>`<h2 class="gtitle">${t}</h2><p class="ghint">Шаг ${i+1} из ${PAIRS.length} · часть ${n} из 5</p>`;
+  function meet(){
+    view(head(1,'👀 Знакомимся')+'<p class="ghint">Нажми на каждую карточку</p>');
+    const seen=new Set();let nx;
+    tiles(P,w=>pic(w),(w,t)=>{t.innerHTML=pic(w)+big(w)+`<div class="lxru">${w.en}</div>`;sfx.flip();sayZh(w.zh);seen.add(w.id);if(seen.size===P.length)nx.hidden=false});
+    nx=btn('Писать ✍',()=>write(0),'go');nx.hidden=true;
+  }
+  function write(k){
+    if(k>=P.length){match();return}
+    const w=P[k],ch=[...w.zh];
+    view(head(2,'✍ Пишем')+`<div class="lxz">${rc(w)}</div><div class="lxru">${w.en}</div><div class="lxw"></div>`);
+    const size=Math.max(90,Math.min(230,Math.floor((Math.min(box.clientWidth,720)-ch.length*16)/ch.length)));
+    let done=0,nx;
+    hw=ch.map(c=>{const g=el('div');box.querySelector('.lxw').appendChild(g);
+      return HanziWriter.create(g,c,{width:size,height:size,padding:size*.08,showCharacter:false,showOutline:true,outlineColor:'#d4c59a',strokeColor:'#2b2320',drawingColor:'#2b2320',drawingWidth:Math.max(12,size/11),highlightColor:'#f0a030',leniency:1.9,showHintAfterMisses:2,charDataLoader:(c2,ok)=>ok(STROKES[c2])})});
+    const quiz=()=>{done=0;hw.forEach(h=>{h.hideCharacter();h.quiz({onComplete:()=>{if(++done===hw.length){sfx.win();confetti(14);S.written[w.id]=1;addStar(1);sayZh(w.zh);nx.classList.add('go')}}})})};
+    quiz();sayZh(w.zh);
+    btn('▶ Порядок черт',async()=>{const mine=hw;mine.forEach(h=>{h.cancelQuiz();h.hideCharacter()});for(const h of mine){await new Promise(r=>h.animateCharacter({onComplete:r}))}if(mine===hw)quiz()});
+    nx=btn('Дальше ▶',()=>write(k+1));
+  }
+  function match(){
+    const set=P.length<2&&before.length?[...P,pick(before)]:P;
+    view(head(3,'🔗 Соединяем')+'<p class="ghint">Картинка и её слово</p>');
+    let sel=null,left=set.length;
+    const tap=k=>(w,t)=>{
+      if(k==='w')sayZh(w.zh);
+      if(!sel||sel.k===k){if(sel)sel.t.classList.remove('sel');sel={k,w,t};t.classList.add('sel');return}
+      const a=sel;sel=null;a.t.classList.remove('sel');
+      if(a.w.id===w.id){a.t.classList.add('ok');t.classList.add('ok');sfx.ding();addStar(1);if(!--left)later(quiz,900)}else{bad(a.t);bad(t)}
+    };
+    tiles(shuffle(set),pic,tap('p'),true);tiles(shuffle(set),big,tap('w'),true);
+  }
+  function quiz(){
+    const q=shuffle([...P.map(w=>({w,listen:true})),...P.map(w=>({w,listen:false}))]);let n=0;
+    (function ask(){
+      if(n>=q.length){say(0);return}
+      const {w,listen}=q[n];
+      const opts=shuffle([w,...shuffle([...P,...before].filter(x=>x.id!==w.id)).slice(0,2)]);
+      view(head(4,'🎯 Квиз')+(listen?'<p class="ghint">Послушай и найди картинку</p>':`<p class="ghint">Что это? Выбери слово</p><div class="lxg"><div class="tile">${pic(w)}</div></div>`));
+      if(listen){btn('🔊 Ещё раз',()=>sayZh(w.zh));later(()=>sayZh(w.zh),300)}
+      let ok=false;
+      tiles(opts,listen?pic:big,(o,t)=>{if(ok)return;if(o.id===w.id){ok=true;t.classList.add('ok');sfx.ding();addStar(1);sayZh(w.zh);n++;later(ask,1100)}else bad(t)},true);
+    })();
+  }
+  function say(k){
+    const list=P.map(w=>({zh:w.zh,html:rc(w),top:`<div class="lxg"><div class="tile">${pic(w)}</div></div>`}));
+    if(canTalk)P.filter(w=>NEW.some(x=>x.id===w.id)).forEach(w=>{const p=phrase(pick(TALK),w);if(p)list.push({zh:p.zh,html:p.html,top:sc(p)})});
+    if(k>=list.length){end();return}
+    view(head(5,'🗣️ Говорим')+list[k].top);
+    sayIt(list[k].zh,list[k].html,()=>say(k+1));
+  }
+  function end(){
+    S.steps[i]=1;save();confetti(40);sfx.win();
+    const all=PAIRS.every((_,j)=>S.steps[j]);if(all)markDone('cards');
+    view(`<h2 class="gtitle">🎉 Молодец!</h2><p class="ghint">Теперь ты знаешь:</p>`);
+    tiles(P,w=>pic(w)+big(w),w=>sayZh(w.zh));
+    if(i+1<PAIRS.length)btn('Следующие слова ▶',()=>open(title,()=>learn(i+1),true),'go');
+    btn('🗣️ Поговорить',()=>{tab='talk';go('home')});
+    btn('🎮 Поиграть',()=>{tab='play';go('home')});
+  }
+  meet();
+}
+
+/* ===== ГОВОРИМ ===== */
+function rounds(key,n,round){
+  let k=0;const next=()=>{
+    if(k>=n){markDone(key);view('<h2 class="gtitle">🌟 Ты отлично говоришь!</h2>');confetti(40);sfx.win();btn('🔁 Ещё раз',()=>{k=0;next()});btn('🏠 Домой',()=>go('home'),'go');return}
+    k++;round(next)};
+  next();
+}
+function gName(){const q=shuffle(DECK);let j=0;rounds('tName',Math.min(6,q.length),next=>{const w=q[j++%q.length];
+  view(`<h2 class="gtitle">Что это?</h2><p class="ghint">Назови по-китайски</p><div class="lxg"><div class="tile">${pic(w)}</div></div>`);sayIt(w.zh,rc(w),next)})}
+function gGone(){rounds('tGone',5,next=>{const set=shuffle(DECK).slice(0,4),w=pick(set);
+  view('<h2 class="gtitle">🙈 Кто пропал?</h2><p class="ghint">Назови всех и запомни</p>');
+  const g=tiles(set,pic,x=>sayZh(x.zh),true);
+  btn('🙈 Спрятать!',()=>{view('<h2 class="gtitle">🙈 Кто пропал?</h2><p class="ghint">Скажи по-китайски</p>');
+    tiles(shuffle(set),x=>x===w?'<div class="lxp">❓</div>':pic(x),()=>{},true);sayIt(w.zh,rc(w),next)},'go')})}
+function gDice(){rounds('tDice',6,next=>{
+  view('<h2 class="gtitle">🎲 Кубик фраз</h2><div class="lxico">🎲</div>');
+  btn('Бросить кубик',()=>{sfx.boing();const p=phrase(pick(TALK),pick(NEW));
+    view('<h2 class="gtitle">🎲 Скажи целой фразой</h2>'+sc(p));sayIt(p.zh,p.html,next)},'go')})}
+function gTeacher(){rounds('tTeach',5,next=>{const set=shuffle(DECK).slice(0,4),w=pick(set);
+  view('<h2 class="gtitle">👩‍🏫 Ты учитель!</h2><p class="ghint">Взрослый закрывает глаза. Посмотри на секретную карточку и запомни.</p>');
+  const s=tiles([w],()=>'<div class="lxp">🤫</div>',(x,t)=>{t.innerHTML=pic(x);later(()=>{t.innerHTML='<div class="lxp">🤫</div>'},2000)});
+  btn('Я запомнил(а) ▶',()=>{view('<h2 class="gtitle">👩‍🏫 Скажи слово вслух</h2><p class="ghint">Взрослый слушает и нажимает картинку</p>');
+    tiles(shuffle(set),pic,(x,t)=>{if(x===w){t.classList.add('ok');sfx.ding();addStar(1);sayZh(w.zh);later(next,1200)}else bad(t)},true)},'go')})}
+function gStory(){
+  const story=[];
+  function choose(){
+    view(`<h2 class="gtitle">📖 Мой рассказ</h2><p class="ghint">Фраза ${story.length+1} из 3: выбери картинку, потом значок</p>`);
+    let x=null;
+    tiles(NEW,pic,(w,t)=>{x=w;[...t.parentNode.children].forEach(c=>c.classList.remove('sel'));t.classList.add('sel')},true);
+    tiles(TALK,f=>`<div class="lxico">${f.ico}</div>`,f=>{if(!x){sfx.oops();return}story.push(phrase(f,x));sfx.pop();story.length<3?choose():tell()},true);
+  }
+  function tell(){
+    view('<h2 class="gtitle">🎤 Расскажи всю историю!</h2><p class="ghint">Смотри только на картинки</p>');
+    story.forEach(p=>box.insertAdjacentHTML('beforeend',`<div class="lxg sm"><div class="tile"><div class="lxico">${p.f.ico}</div></div>${p.h?`<div class="tile">${pic(p.h)}</div>`:''}<div class="tile">${pic(p.x)}</div></div>`));
+    const a=el('div','lxz');box.appendChild(a);
+    btn('💡 Проверить',async()=>{a.innerHTML=story.map(p=>`<div>${p.html}</div>`).join('');const t=gTok;for(const p of story){if(t!==gTok)return;await sayZh(p.zh)}});
+    btn('🎤 Я рассказал(а)!',()=>{addStar(3);markDone('tStory');confetti(50);sfx.win();go('home')},'go');
+  }
+  choose();
+}
+
+/* ===== ГЛАВНЫЙ ЭКРАН ===== */
+let tab='learn';
+const TALKS=[['tName','❓','Что это?','Назови слово',gName],['tGone','🙈','Кто пропал?','Запомни и назови',gGone],['tTeach','👩‍🏫','Ты учитель!','Скажи, а взрослый найдёт',gTeacher]];
+if(canTalk)TALKS.push(['tDice','🎲','Кубик фраз','Скажи целую фразу',gDice],['tStory','📖','Мой рассказ','Три фразы подряд',gStory]);
+const card=(ico,t,s,done,fn)=>{const b=el('button','st'+(done?' done':''),`<div class="ico" style="background:#fff1b8">${ico}</div><div><b>${t}</b><span class="sub">${s}</span></div><span class="tick">✅</span>`);b.onclick=()=>{ac();fn()};return b};
+renderStations=function(){
+  const root=$('#stations');root.classList.add('moded');root.innerHTML='';
+  const m=el('div','modes');
+  [['learn','📚 Учимся'],['talk','🗣️ Говорим'],['play','🎮 Играем']].forEach(([k,t])=>{const b=el('button','pill big'+(tab===k?' on':''),t);b.onclick=()=>{ac();tab=k;renderStations()};m.appendChild(b)});
+  root.appendChild(m);
+  const g=el('div',tab==='learn'?'lxsteps':'stations');root.appendChild(g);
+  const st=s=>{const c=card(s.ico,s.t,s.s,S.done[s.k],()=>go(s.k));c.querySelector('.ico').style.background=s.bg;g.appendChild(c)};
+  const by=k=>STATIONS.find(s=>s.k===k&&(k!=='rev'||OLD.length));
+  if(tab==='learn'){
+    if(by('rev'))st(by('rev'));
+    PAIRS.forEach((P,i)=>g.appendChild(card(P.map(w=>w.img?`<img src="${w.img}" alt="" style="width:30px;height:30px;object-fit:contain">`:w.emoji).join(''),`Шаг ${i+1}: ${P.map(w=>w.zh).join(' · ')}`,P.map(w=>w.en).join(', '),S.steps[i],()=>open(`Шаг ${i+1}`,()=>learn(i),true))));
+    st({...by('cards'),t:'Все карточки',s:'Повторить и пописать',m:''});
+  }else if(tab==='talk'){
+    if(by('say'))st(by('say'));
+    TALKS.forEach(([k,i,t,s,fn])=>g.appendChild(card(i,t,s,S.done[k],()=>open(t,fn))));
+  }else STATIONS.filter(s=>!['cards','rev','say','finish'].includes(s.k)).forEach(st);
+  const f=by('finish');if(f){const c=card(f.ico,f.t,f.s,S.done.finish,()=>go('finish'));c.style.cssText='width:100%;margin-top:16px';root.appendChild(c)}
+};
+/* тумблер пиньиня там, где его ещё нет */
+if(!$('#pyBtn')){
+  const b=el('button','pill','Пиньинь ✓');b.id='pyBtn';$('#stars').before(b);
+  const st=el('style','','body.nopy .screen:not(#cards):not(#home):not(#finish):not(.learn) .rc i{visibility:hidden}');document.head.appendChild(st);
+  const ap=()=>{document.body.classList.toggle('nopy',S.py===0);b.textContent=S.py===0?'Пиньинь ✗':'Пиньинь ✓'};
+  b.onclick=()=>{S.py=S.py===0?1:0;save();ap()};ap();
+}
+const ad=$('.adult');
+if(ad)ad.innerHTML='<summary>👩‍🏫 Для взрослого — как идти по уроку</summary><ol><li><b>Учимся:</b> по одному шагу за раз (два слова: знакомство, письмо, пары, квиз, речь). Между шагами можно сделать перерыв.</li><li><b>Говорим:</b> ребёнок произносит вслух, «Проверить» показывает ответ. Слушайте и хвалите.</li><li><b>Играем:</b> любые игры по желанию.</li></ol>';
+renderStations();
+})();
+</script>
 </body></html>

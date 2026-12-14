@@ -1146,7 +1146,7 @@ const FD_E={red:['🍎','🍓','🍒','🌹','🚒'],yellow:['🍌','🌻','⭐'
   green:['🐸','🥒','🌲','🍏','🐢'],pink:['🌸','🐷','🎀','🦩','🩷'],black:['🐈‍⬛','🎩','🕷️','🕶️','🖤']};
 let fdN=0,fdList=[],fdT=null,fdLeft=0;
 function init_field(){fdN=0;fdList=shuffle(COL4IDS).slice(0,5);fdRound()}
-function fdDots(){$('#fdLeft').innerHTML=`<span style="color:${COL4[fdT]}">${'●'.repeat(fdLeft)}</span>`}
+function fdDots(){$('#fdLeft').innerHTML=`<span style="color:#9c8f74">${'●'.repeat(3-fdLeft)}${'○'.repeat(fdLeft)}</span>`}
 function fdRound(){
   if(fdN>=fdList.length){markDone('field');addStar(3);later(()=>gWin('🎈 Все цвета найдены!',init_field),500);return}
   fdT=fdList[fdN];fdN++;fdLeft=3;

@@ -906,7 +906,7 @@ function initMemory(){
   const g=$('#memGrid');g.innerHTML='';
   const cols=memMode==='A'?4:3;g.style.gridTemplateColumns=`repeat(${cols},minmax(80px,140px))`;
   shuffle(cards).forEach(c=>{
-    const b=el('button','mcard',`<div class="in"><div class="f">🍴</div><div class="b">${c.face}</div></div>`);b.dataset.id=c.id;b.dataset.w=c.word?1:0;
+    const b=el('button','mcard',`<div class="in"><div class="f">🎨</div><div class="b">${c.face}</div></div>`);b.dataset.id=c.id;b.dataset.w=c.word?1:0;
     b.onclick=()=>flipM(b);g.appendChild(b)});
 }
 async function flipM(b){

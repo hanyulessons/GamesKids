@@ -355,6 +355,9 @@ body.nopy #lx.learn .rc i{visibility:visible}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#e08a1e;font-size:44px;line-height:1;padding:0 0 0 8px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
 .vtips{max-width:780px;margin:14px auto 0;background:#fff;border-radius:18px;padding:12px 18px;font-size:15px;line-height:1.5;box-shadow:0 3px 12px rgba(0,0,0,.1)}
 .vtips b{color:#d2691e}
+
+.actor .emo.many,.pic .emo.many{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;white-space:nowrap;font-size:clamp(32px,8vw,60px);line-height:1.15}
+.actor .emo.many{height:100%}
 </style>
 </head>
 <body>
@@ -815,7 +818,8 @@ function initRev(){
 /* ============ SAY IT ============ */
 let sayMode='mis',mi=0,busy=false;
 const actor=$('#actor'),bubble=$('#bubble');
-const mPic=m=>m.item&&BY[m.item]?imgTag(BY[m.item]):`<span class="emo">${m.emoji||'🙂'}</span>`;
+const manyEmo=e=>((e||'').match(/\p{Extended_Pictographic}/gu)||[]).length>1;
+const mPic=m=>m.item&&BY[m.item]?imgTag(BY[m.item]):`<span class="emo${manyEmo(m.emoji)?' many':''}">${m.emoji||'🙂'}</span>`;
 function initSay(){setSayMode(sayMode)}
 $('#tabMis').onclick=()=>{mi=0;setSayMode('mis')};$('#tabFree').onclick=()=>setSayMode('free');
 function setSayMode(m){sayMode=m;$('#tabMis').classList.toggle('on',m==='mis');$('#tabFree').classList.toggle('on',m==='free');

@@ -363,7 +363,9 @@ body.nopy #lx.learn .rc i{visibility:visible}
 #kyPic{height:110px;display:flex;justify-content:center;align-items:center;font-size:70px}#kyPic img{height:110px;object-fit:contain}
 #kyMix{display:flex;gap:10px;justify-content:center;align-items:center;font-size:44px;min-height:76px}
 #kyRu{text-align:center;font-size:20px;font-weight:800;color:var(--brown);min-height:28px}
-:root{--sand:#fff3e3;--cream:#fffdf8;--beige:#f5c9a0;--orange:#e8503a}body{background-color:#fff0dc;background-image:radial-gradient(circle,rgba(232,80,58,.14) 2px,transparent 2.5px);background-size:32px 32px}#bar{border-bottom:5px solid #e8503a;border-image:none;background:rgba(255,253,248,.96)}.hero h1,.gtitle,#bar .ttl{font-family:'Nunito',sans-serif;font-weight:900}.hero h1 .hz{font-family:var(--hz)}</style>
+:root{--sand:#fff3e3;--cream:#fffdf8;--beige:#f5c9a0;--orange:#e8503a}body{background-color:#fff0dc;background-image:radial-gradient(circle,rgba(232,80,58,.14) 2px,transparent 2.5px);background-size:32px 32px}#bar{border-bottom:5px solid #e8503a;border-image:none;background:rgba(255,253,248,.96)}.hero h1,.gtitle,#bar .ttl{font-family:'Nunito',sans-serif;font-weight:900}.hero h1 .hz{font-family:var(--hz)}.mcard .b{container-type:inline-size}.mcard .t-hz{display:flex;justify-content:center;align-items:flex-end;gap:0;line-height:1.1}.mcard .t-hz .rc b{font-size:42cqw!important}.mcard .t-hz .rc i{font-size:15cqw!important}.mcard .t-hz .rc:only-child b{font-size:64cqw!important}.mcard .t-hz .rc:only-child i{font-size:19cqw!important}.mcard .t-hz:has(.rc:nth-child(3)) .rc b{font-size:29cqw!important}.mcard .t-hz:has(.rc:nth-child(3)) .rc i{font-size:11cqw!important}
+.mcard .b img{width:88%!important;height:88%!important;max-width:none!important;max-height:none!important;object-fit:contain}.mcard .b .emo{font-size:58cqw!important}
+</style>
 </head>
 <body>
 <div id="bar">
@@ -905,7 +907,7 @@ function initMemory(){
   src.forEach(it=>{cards.push({id:it.id,face:it.img?imgTag(it):`<div class="emo">${it.emoji}</div>`});
     cards.push({id:it.id,face:`<div class="t-hz">${rc(it)}</div>`,word:1})});
   const g=$('#memGrid');g.innerHTML='';
-  const cols=memMode==='A'?4:3;g.style.gridTemplateColumns=`repeat(${cols},minmax(80px,140px))`;
+  const cols=memMode==='A'&&innerWidth>600?4:3;g.style.gridTemplateColumns=`repeat(${cols},minmax(80px,140px))`;
   shuffle(cards).forEach(c=>{
     const b=el('button','mcard',`<div class="in"><div class="f">${LESSON.mem_back||'❓'}</div><div class="b">${c.face}</div></div>`);b.dataset.id=c.id;b.dataset.w=c.word?1:0;
     b.onclick=()=>flipM(b);g.appendChild(b)});

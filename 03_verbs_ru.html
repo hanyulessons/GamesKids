@@ -355,7 +355,9 @@ body.nopy #lx.learn .rc i{visibility:visible}
 .rpslot{width:64px;height:64px;border-radius:50%;border:4px dashed var(--beige);background:#fff;display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--brown);transition:transform .2s}
 .rpslot.now{border-color:var(--purple);transform:scale(1.15)}
 .rpslot.full{border-style:solid;border-color:#3b9656;background:#dff5e5}
-:root{--sand:#ffe9c9;--cream:#fffef9;--beige:#ffd08a;--orange:#ff7a1a;--blue:#2f8fe0;--green:#3fae5a;--red:#e8453c;--purple:#5b5bd6}body{background-color:#ffe9c9;background-image:repeating-linear-gradient(0deg,rgba(232,69,60,.10) 0 38px,rgba(255,255,255,.65) 38px 42px)}#bar{border-bottom-color:#ff7a1a;background:rgba(255,254,249,.95)}.hero h1,.gtitle,#bar .ttl{font-family:'Russo One','Fredoka',sans-serif;letter-spacing:.4px}.hero h1 .hz{font-family:var(--hz)}.pill.go{background:#ff7a1a;border-color:#d85f08;box-shadow:0 3px 0 #d85f08}
+:root{--sand:#ffe9c9;--cream:#fffef9;--beige:#ffd08a;--orange:#ff7a1a;--blue:#2f8fe0;--green:#3fae5a;--red:#e8453c;--purple:#5b5bd6}body{background-color:#ffe9c9;background-image:repeating-linear-gradient(0deg,rgba(232,69,60,.10) 0 38px,rgba(255,255,255,.65) 38px 42px)}#bar{border-bottom-color:#ff7a1a;background:rgba(255,254,249,.95)}.hero h1,.gtitle,#bar .ttl{font-family:'Russo One','Fredoka',sans-serif;letter-spacing:.4px}.hero h1 .hz{font-family:var(--hz)}.pill.go{background:#ff7a1a;border-color:#d85f08;box-shadow:0 3px 0 #d85f08}.mcard .b{container-type:inline-size}.mcard .t-hz{display:flex;justify-content:center;align-items:flex-end;gap:0;line-height:1.1}.mcard .t-hz .rc b{font-size:42cqw!important}.mcard .t-hz .rc i{font-size:15cqw!important}.mcard .t-hz .rc:only-child b{font-size:64cqw!important}.mcard .t-hz .rc:only-child i{font-size:19cqw!important}.mcard .t-hz:has(.rc:nth-child(3)) .rc b{font-size:29cqw!important}.mcard .t-hz:has(.rc:nth-child(3)) .rc i{font-size:11cqw!important}
+.mcard .b img{width:88%!important;height:88%!important;max-width:none!important;max-height:none!important;object-fit:contain}.mcard .b .emo{font-size:58cqw!important}
+
 .vbox{position:relative;max-width:780px;margin:8px auto 0;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 8px 26px rgba(0,0,0,.25)}
 .vbox video{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#000}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#e08a1e;font-size:44px;line-height:1;padding:0 0 0 8px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
@@ -930,7 +932,7 @@ function initMemory(){
   src.forEach(it=>{cards.push({id:it.id,face:it.img?imgTag(it):`<div class="emo">${it.emoji}</div>`});
     cards.push({id:it.id,face:`<div class="t-hz">${rc(it)}</div>`,word:1})});
   const g=$('#memGrid');g.innerHTML='';
-  const cols=memMode==='A'?4:3;g.style.gridTemplateColumns=`repeat(${cols},minmax(80px,140px))`;
+  const cols=memMode==='A'&&innerWidth>600?4:3;g.style.gridTemplateColumns=`repeat(${cols},minmax(80px,140px))`;
   shuffle(cards).forEach(c=>{
     const b=el('button','mcard',`<div class="in"><div class="f">${LESSON.mem_back||'❓'}</div><div class="b">${c.face}</div></div>`);b.dataset.id=c.id;b.dataset.w=c.word?1:0;
     b.onclick=()=>flipM(b);g.appendChild(b)});
